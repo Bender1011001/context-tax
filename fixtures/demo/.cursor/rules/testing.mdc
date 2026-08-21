@@ -1,0 +1,8 @@
+---
+description: Always-on testing rules for the whole repo
+alwaysApply: true
+---
+
+Write tests next to the code. Use node:test or vitest, whichever the package already uses.
+Do not mock the filesystem when a temp directory will do.
+Never commit secrets. Never skip failing tests to "get the PR up."

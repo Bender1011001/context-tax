@@ -1,0 +1,46 @@
+{
+  "name": "context-tax",
+  "version": "1.0.0",
+  "description": "Your agent pays rent before it writes a line of code. Measure the always-on token tax of AGENTS.md, CLAUDE.md, Cursor rules, and skills.",
+  "type": "module",
+  "bin": {
+    "context-tax": "bin/context-tax.js",
+    "ctxtax": "bin/context-tax.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node bin/context-tax.js",
+    "demo": "node bin/context-tax.js fixtures/demo --svg docs/report.svg --badge docs/badge.svg"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "claude-code",
+    "cursor",
+    "codex",
+    "skills",
+    "tokens",
+    "context-engineering",
+    "cli",
+    "agents-md"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bender1011001/context-tax.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Bender1011001/context-tax/issues"
+  },
+  "homepage": "https://github.com/Bender1011001/context-tax#readme"
+}

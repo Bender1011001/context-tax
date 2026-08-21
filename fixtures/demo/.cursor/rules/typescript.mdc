@@ -1,0 +1,8 @@
+---
+description: TypeScript-only rules
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+Prefer `unknown` over `any`. Exhaust switch statements.
+Do not use `as` to silence the compiler. Fix the type.

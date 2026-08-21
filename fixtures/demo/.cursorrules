@@ -1,0 +1,7 @@
+# Cursor rules (legacy)
+
+This is a TypeScript monorepo. Use pnpm. Node 20. Do not add dependencies without asking.
+Never commit secrets, API keys, `.env` files, or credentials. Never log production tokens.
+Always write tests for new behavior. Prefer editing existing files over creating new ones.
+Keep diffs small. The public API lives in packages/sdk.
+Do not swallow exceptions. Run pnpm test before you claim you are done.
