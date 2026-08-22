@@ -58,7 +58,19 @@ export function roast(report, overlaps) {
     lines.push(`${p.a.name} overlaps ${p.b.name} by ${Math.round(p.score * 100)}%. The model does not get smarter from déjà vu.`);
   }
 
-  return unique(lines).slice(0, 4);
+  if (report.totals.mcpServerCount) {
+    lines.push(
+      `${report.totals.mcpServerCount} MCP servers in config. Their tool schemas are extra rent, not in this number.`,
+    );
+  }
+
+  if (report.totals.importCount) {
+    lines.push(
+      `${report.totals.importCount} @import${report.totals.importCount === 1 ? "" : "s"} pulled into always-on. That is still boot tax.`,
+    );
+  }
+
+  return unique(lines).slice(0, 5);
 }
 
 function unique(items) {

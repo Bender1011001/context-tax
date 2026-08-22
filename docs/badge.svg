@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="178" height="20" role="img" aria-label="context-tax: F · 12,247">
-  <rect width="178" height="20" rx="3" fill="#555"/>
-  <rect x="92" width="86" height="20" rx="3" fill="#f85149"/>
-  <rect x="92" width="4" height="20" fill="#f85149"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="170.8" height="20" role="img" aria-label="context-tax: C · 5,010">
+  <rect width="170.8" height="20" rx="3" fill="#555"/>
+  <rect x="92" width="78.8" height="20" rx="3" fill="#d29922"/>
+  <rect x="92" width="4" height="20" fill="#d29922"/>
   <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
     <text x="46" y="14">context-tax</text>
-    <text x="135" y="14">F · 12,247</text>
+    <text x="131.4" y="14">C · 5,010</text>
   </g>
 </svg>

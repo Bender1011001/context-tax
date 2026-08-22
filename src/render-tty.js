@@ -1,7 +1,7 @@
 import { ansi, bar, commas, dollars, gradeColor } from "./format.js";
 import { USD_PER_MILLION_INPUT, sessionCostUsd } from "./grade.js";
 
-export function renderTty(report, { grade, overlaps, roastLines, color = true } = {}) {
+export function renderTty(report, { grade, overlaps, roastLines, plan = [], color = true } = {}) {
   const paint = ansi(color);
   const t = report.totals;
   const letterPaint = gradeColor(grade.letter, paint);
@@ -14,7 +14,7 @@ export function renderTty(report, { grade, overlaps, roastLines, color = true } 
   const lines = [];
   lines.push("");
   lines.push(paint.bold("  context-tax") + paint.dim("  ·  rent before hello"));
-  lines.push(paint.dim("  " + report.root.replace(/\\/g, "/")));
+  lines.push(paint.dim("  " + String(report.root).replace(/\\/g, "/") + "  ·  " + report.scope));
   lines.push("");
   lines.push(
     "  " +
@@ -33,7 +33,7 @@ export function renderTty(report, { grade, overlaps, roastLines, color = true } 
   );
   lines.push(
     paint.dim(
-      `  100 sessions ≈ ${dollars(sessionCostUsd(t.sessionTax))}  (illustration, $${USD_PER_MILLION_INPUT}/MTok input)`,
+      `  100 sessions ≈ ${dollars(sessionCostUsd(t.sessionTax))}  (illustration, $${USD_PER_MILLION_INPUT}/MTok input · not an invoice)`,
     ),
   );
   lines.push("");
@@ -44,7 +44,8 @@ export function renderTty(report, { grade, overlaps, roastLines, color = true } 
   } else {
     const rows = [...report.alwaysOn].sort((a, b) => b.tokens - a.tokens).slice(0, 12);
     for (const f of rows) {
-      lines.push(rowLine(paint, f.tokens, maxBar, f.rel || f.name));
+      const tag = extraTag(f);
+      lines.push(rowLine(paint, f.tokens, maxBar, (f.rel || f.name) + tag));
     }
     if (report.alwaysOn.length > 12) {
       lines.push(paint.dim(`  … ${report.alwaysOn.length - 12} more`));
@@ -86,6 +87,18 @@ export function renderTty(report, { grade, overlaps, roastLines, color = true } 
   }
   lines.push("");
 
+  if (report.mcp && report.mcp.length) {
+    lines.push(
+      paint.bold("  MCP CONFIG") +
+        paint.dim(`  ${t.mcpServerCount} server(s) · ${commas(t.mcpTokens)} tokens of JSON · not tool schemas`),
+    );
+    for (const f of report.mcp.slice(0, 4)) {
+      const names = (f.servers || []).slice(0, 6).join(", ") || "(unparsed)";
+      lines.push(`  ${f.rel}  ${names}`);
+    }
+    lines.push("");
+  }
+
   if (overlaps.length) {
     lines.push(paint.bold("  OVERLAP") + paint.dim("  same instructions, multiple files"));
     for (const p of overlaps.slice(0, 4)) {
@@ -93,6 +106,15 @@ export function renderTty(report, { grade, overlaps, roastLines, color = true } 
         `  ${Math.round(p.score * 100)}%  ${p.a.name}  ↔  ${p.b.name}`,
       );
     }
+    lines.push("");
+  }
+
+  if (plan.length) {
+    lines.push(paint.bold("  PLAN") + paint.dim("  no writes"));
+    plan.forEach((item, i) => {
+      lines.push(`  ${i + 1}. ${item.action.toUpperCase()}  ${item.title}`);
+      lines.push(paint.dim(`     ${item.suggestion}`));
+    });
     lines.push("");
   }
 
@@ -106,8 +128,16 @@ export function renderTty(report, { grade, overlaps, roastLines, color = true } 
 
   lines.push(paint.dim("  tokens are chars/4 estimates, not provider invoices"));
   lines.push(paint.dim("  skills load name+description every session; bodies only when triggered"));
+  lines.push(paint.dim("  MCP tool schemas, system prompt, and the chat are not in session tax"));
   lines.push("");
   return lines.join("\n");
+}
+
+function extraTag(f) {
+  const bits = [];
+  if (f.origin === "global") bits.push("global");
+  if (f.importedFrom) bits.push("imported by " + f.importedFrom);
+  return bits.length ? `  (${bits.join(", ")})` : "";
 }
 
 function rowLine(paint, value, maxBar, label) {

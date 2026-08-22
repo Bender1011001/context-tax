@@ -7,13 +7,21 @@ inputs:
     required: false
     default: "."
   budget:
-    description: Max session tax (always-on + skill catalog)
+    description: Max session tax (always-on + skill catalog). Empty string skips the gate.
     required: false
     default: "4000"
 
 runs:
   using: composite
   steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "20"
     - name: Run context-tax
       shell: bash
-      run: node "$GITHUB_ACTION_PATH/bin/context-tax.js" "${{ inputs.path }}" --plain --no-color --budget "${{ inputs.budget }}"
+      run: |
+        extra=()
+        if [ -n "${{ inputs.budget }}" ]; then
+          extra+=(--budget "${{ inputs.budget }}")
+        fi
+        node "$GITHUB_ACTION_PATH/bin/context-tax.js" --local --plain --no-color "${{ inputs.path }}" "${extra[@]}"

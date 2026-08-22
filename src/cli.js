@@ -4,10 +4,10 @@ import { scan } from "./scan.js";
 import { overlapPairs } from "./overlap.js";
 import { gradeSessionTax } from "./grade.js";
 import { roast } from "./roast.js";
+import { buildPlan } from "./plan.js";
 import { renderTty } from "./render-tty.js";
 import { renderBadgeSvg, renderReportSvg } from "./render-svg.js";
-
-const VERSION = "1.0.0";
+import { packageVersion } from "./version.js";
 
 export async function main(argv) {
   const args = parseArgs(argv);
@@ -16,31 +16,42 @@ export async function main(argv) {
     return 0;
   }
   if (args.version) {
-    process.stdout.write(VERSION + "\n");
+    process.stdout.write(packageVersion() + "\n");
     return 0;
+  }
+  if (args.local && args.globalOnly) {
+    throw new Error("use --local or --global, not both");
+  }
+  if (args.dir && args.globalOnly) {
+    throw new Error("a path implies a project scan; drop --global");
   }
 
   const report = scan({
-    dir: args.dir || process.cwd(),
-    global: args.global,
+    dir: args.dir,
+    isolated: Boolean(args.dir),
+    project: !args.globalOnly,
+    global: args.globalOnly || (!args.local && !args.dir),
     includeCaches: args.all,
   });
   if (args.label) report.root = args.label;
   const overlaps = overlapPairs([...report.alwaysOn, ...report.gatedRules]);
   const grade = gradeSessionTax(report.totals.sessionTax);
   const roastLines = args.plain ? [] : roast(report, overlaps);
+  const plan = buildPlan(report, overlaps);
 
   if (args.json) {
-    process.stdout.write(JSON.stringify(toJson(report, grade, overlaps, roastLines), null, 2) + "\n");
+    process.stdout.write(
+      JSON.stringify(toJson(report, grade, overlaps, roastLines, plan), null, 2) + "\n",
+    );
   } else {
     const color = args.color ?? Boolean(process.stdout.isTTY);
-    process.stdout.write(renderTty(report, { grade, overlaps, roastLines, color }));
+    process.stdout.write(renderTty(report, { grade, overlaps, roastLines, plan, color }));
   }
 
   if (args.svg) {
     const abs = path.resolve(args.svg);
     fs.mkdirSync(path.dirname(abs), { recursive: true });
-    fs.writeFileSync(abs, renderReportSvg(report, { grade, overlaps, roastLines }), "utf8");
+    fs.writeFileSync(abs, renderReportSvg(report, { grade, overlaps, roastLines, plan }), "utf8");
     if (!args.json) process.stderr.write(`wrote ${abs}\n`);
   }
   if (args.badge) {
@@ -64,7 +75,8 @@ export async function main(argv) {
 export function parseArgs(argv) {
   const args = {
     dir: null,
-    global: false,
+    local: false,
+    globalOnly: false,
     all: false,
     json: false,
     svg: null,
@@ -81,7 +93,8 @@ export function parseArgs(argv) {
     const a = argv[i];
     if (a === "-h" || a === "--help") args.help = true;
     else if (a === "-v" || a === "--version") args.version = true;
-    else if (a === "--global" || a === "-g") args.global = true;
+    else if (a === "--local") args.local = true;
+    else if (a === "--global" || a === "-g" || a === "--global-only") args.globalOnly = true;
     else if (a === "--all") args.all = true;
     else if (a === "--json") args.json = true;
     else if (a === "--plain") args.plain = true;
@@ -91,7 +104,9 @@ export function parseArgs(argv) {
     else if (a === "--badge") args.badge = argv[++i];
     else if (a === "--label") args.label = argv[++i];
     else if (a === "--budget") args.budget = Number(argv[++i]);
-    else if (a.startsWith("-")) {
+    else if (a === "--plan") {
+      /* plan always prints; flag kept so old scripts do not die */
+    } else if (a.startsWith("-")) {
       throw new Error(`unknown flag: ${a}\n${helpText()}`);
     } else rest.push(a);
   }
@@ -102,22 +117,29 @@ export function parseArgs(argv) {
   return args;
 }
 
-function toJson(report, grade, overlaps, roastLines) {
+function toJson(report, grade, overlaps, roastLines, plan) {
   return {
-    version: VERSION,
+    version: packageVersion(),
     root: report.root,
     scope: report.scope,
     totals: report.totals,
     grade,
+    plan,
     roast: roastLines,
     alwaysOn: report.alwaysOn.map(fileJson),
     gatedRules: report.gatedRules.map(fileJson),
     skills: report.skills.map((s) => ({
       name: s.name,
       rel: s.rel,
+      origin: s.origin,
       catalogTokens: s.catalogTokens,
       bodyTokens: s.bodyTokens,
       missingDescription: s.missingDescription,
+    })),
+    mcp: report.mcp.map((f) => ({
+      rel: f.rel,
+      servers: f.servers,
+      tokens: f.tokens,
     })),
     overlap: overlaps.map((p) => ({
       a: p.a.rel || p.a.name,
@@ -134,6 +156,7 @@ function fileJson(f) {
     tokens: f.tokens,
     kind: f.kind,
     origin: f.origin,
+    importedFrom: f.importedFrom || null,
   };
 }
 
@@ -141,25 +164,31 @@ function helpText() {
   return `context-tax — your agent pays rent before it writes a line of code
 
 Usage:
-  npx context-tax [dir]
-  npx context-tax --global
-  npx context-tax --json --budget 4000
+  npx github:Bender1011001/context-tax
+  npx github:Bender1011001/context-tax --local
+  npx github:Bender1011001/context-tax --global
+  npx github:Bender1011001/context-tax --json --budget 4000
+
+Default scan is the repo (cwd up to git root, including nested CLAUDE.md)
+plus home-dir skills. Session tax = always-on files + skill labels.
 
 Options:
-  --global          Scan home-dir agent skills (Cursor, Claude, Codex, …)
-  --all             With --global, include plugin caches (on disk, not always loaded)
-  --json            Machine-readable report
+  --local             Project only (use in CI)
+  --global, -g        Home-dir skills only
+  --all               With --global, include plugin caches (on disk ≠ loaded)
+  --json              Machine-readable report
   --svg <file>        Write a README-ready SVG card
   --badge <file>      Write a small shields-style badge
   --label <name>      Override the path shown in output / SVG
   --budget <n>        Exit 2 if session tax exceeds n
   --plain             Skip the roast
+  --plan              Kept for compatibility; the plan always prints
   --no-color          Disable ANSI
   -h, --help
   -v, --version
 
-Session tax = always-on instruction files + skill name/description catalog.
-Skill bodies are counted separately; they load only when triggered.
+MCP config is listed but not added to session tax (config ≠ tool schemas).
+@path imports in CLAUDE.md / AGENTS.md are followed and counted as always-on.
 Estimates are chars/4, not provider invoices.
 `;
 }

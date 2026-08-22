@@ -98,23 +98,61 @@ export function projectRootInstructionFiles(root) {
   return uniqueExisting(names.map((name) => path.join(root, name)));
 }
 
+/** Walk start up through stop (inclusive), for nested CLAUDE.md. */
+export function ancestorDirs(start, stop) {
+  const dirs = [];
+  let dir = path.resolve(start);
+  const end = path.resolve(stop);
+  const seen = new Set();
+  while (!seen.has(dir)) {
+    seen.add(dir);
+    dirs.push(dir);
+    if (dir === end) break;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return dirs;
+}
+
+const MCP_REL = [
+  ".cursor/mcp.json",
+  ".mcp.json",
+  "mcp.json",
+  ".vscode/mcp.json",
+  ".claude/mcp.json",
+];
+
+export function projectMcpFiles(root) {
+  return uniqueExisting(MCP_REL.map((rel) => path.join(root, rel)));
+}
+
+export function globalMcpFiles() {
+  const home = os.homedir();
+  return uniqueExisting([
+    path.join(home, ".cursor", "mcp.json"),
+    path.join(home, ".claude.json"),
+    path.join(home, ".codex", "mcp.json"),
+  ]);
+}
+
 export function globalSearchRoots({ includeCaches = false } = {}) {
   const home = os.homedir();
   const candidates = [
     path.join(home, ".cursor", "skills-cursor"),
     path.join(home, ".cursor", "skills"),
-    path.join(home, ".cursor", "plugins"),
     path.join(home, ".claude", "skills"),
     path.join(home, ".claude", "CLAUDE.md"),
     path.join(home, ".codex", "skills"),
     path.join(home, ".codex", "AGENTS.md"),
     path.join(home, ".agents", "skills"),
-    path.join(home, ".agents", "plugins"),
     path.join(home, ".gemini", "skills"),
     path.join(home, ".continue", "rules"),
   ];
   if (includeCaches) {
     candidates.push(
+      path.join(home, ".cursor", "plugins"),
+      path.join(home, ".agents", "plugins"),
       path.join(home, ".claude", "plugins", "cache"),
       path.join(home, ".codex", "plugins", "cache"),
       path.join(home, ".cursor", "extensions"),

@@ -12,8 +12,12 @@ export function estimateTokens(text) {
   return Math.max(1, Math.ceil(chars / 4));
 }
 
+export function stripBom(text) {
+  return String(text ?? "").replace(/^\uFEFF/, "");
+}
+
 export function parseFrontmatter(text) {
-  const source = String(text ?? "");
+  const source = stripBom(text);
   if (!source.startsWith("---")) {
     return { attrs: {}, body: source, frontmatter: "" };
   }
@@ -71,6 +75,18 @@ function coerce(value) {
   if (/^(false|no)$/i.test(unquoted)) return false;
   if (/^-?\d+$/.test(unquoted)) return Number(unquoted);
   return unquoted;
+}
+
+/** Claude-style @path imports. Files only (extension or ./). Not @handles. */
+export function extractAtImports(text) {
+  const found = new Set();
+  const re = /(?:^|[\s(`])@(\.?\.?\/?[\w][\w./\-]*\.(?:md|mdc|txt|json|yml|yaml))\b/gi;
+  const source = stripBom(text);
+  let m;
+  while ((m = re.exec(source))) {
+    found.add(m[1].replace(/\\/g, "/"));
+  }
+  return [...found];
 }
 
 export function skillCatalogTokens(attrs) {

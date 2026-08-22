@@ -1,9 +1,8 @@
-import { commas, dollars } from "./format.js";
-import { USD_PER_MILLION_INPUT, sessionCostUsd } from "./grade.js";
+import { commas } from "./format.js";
 
 const FONT = "ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif";
 
-export function renderReportSvg(report, { grade, overlaps, roastLines } = {}) {
+export function renderReportSvg(report, { grade, overlaps, roastLines, plan = [] } = {}) {
   const t = report.totals;
   const always = [...report.alwaysOn].sort((a, b) => b.tokens - a.tokens).slice(0, 6);
   const skills = [...report.skills].sort((a, b) => b.bodyTokens - a.bodyTokens).slice(0, 5);
@@ -39,7 +38,7 @@ export function renderReportSvg(report, { grade, overlaps, roastLines } = {}) {
   y = 208;
   add(
     0,
-    `<text x="48" y="${y}" fill="#8b949e" font-size="12" font-family="${FONT}">${commas(t.alwaysOnTokens)} always-on  ·  ${commas(t.catalogTokens)} skill labels  ·  100 sessions ≈ ${dollars(sessionCostUsd(t.sessionTax))} at $${USD_PER_MILLION_INPUT}/MTok</text>`,
+    `<text x="48" y="${y}" fill="#8b949e" font-size="12" font-family="${FONT}">${commas(t.alwaysOnTokens)} always-on  ·  ${commas(t.catalogTokens)} skill labels  ·  ${escapeXml(report.scope || "")}  ·  chars/4 est.</text>`,
   );
 
   y = 240;
@@ -72,7 +71,18 @@ export function renderReportSvg(report, { grade, overlaps, roastLines } = {}) {
     y += 20;
   }
 
-  if (roastLines.length) {
+  if (plan.length) {
+    y += 16;
+    add(0, `<text x="48" y="${y}" fill="#e6edf3" font-size="13" font-weight="700" font-family="${FONT}">PLAN</text>`);
+    y += 22;
+    plan.slice(0, 4).forEach((item, i) => {
+      add(
+        0,
+        `<text x="48" y="${y}" fill="#e3b341" font-size="13" font-family="${FONT}">${i + 1}. ${escapeXml(truncate(item.title, 88))}</text>`,
+      );
+      y += 24;
+    });
+  } else if (roastLines.length) {
     y += 16;
     add(0, `<text x="48" y="${y}" fill="#e6edf3" font-size="13" font-weight="700" font-family="${FONT}">ROAST</text>`);
     y += 22;
@@ -101,7 +111,7 @@ export function renderReportSvg(report, { grade, overlaps, roastLines } = {}) {
   y += 28;
   add(
     0,
-    `<text x="48" y="${y}" fill="#6e7681" font-size="11" font-family="${FONT}">chars/4 estimates · skill bodies load only when triggered · github.com/Bender1011001/context-tax</text>`,
+    `<text x="48" y="${y}" fill="#6e7681" font-size="11" font-family="${FONT}">chars/4 estimates · MCP schemas and chat are not in session tax · github.com/Bender1011001/context-tax</text>`,
   );
   const height = y + 32;
 

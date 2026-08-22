@@ -1,44 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="750" viewBox="0 0 880 750" role="img" aria-label="context-tax report">
-  <rect width="880" height="750" rx="24" fill="#0d1117"/>
-  <rect x="1" y="1" width="878" height="748" rx="23" fill="none" stroke="#30363d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="616" viewBox="0 0 880 616" role="img" aria-label="context-tax report">
+  <rect width="880" height="616" rx="24" fill="#0d1117"/>
+  <rect x="1" y="1" width="878" height="614" rx="23" fill="none" stroke="#30363d"/>
   <text x="48" y="48" fill="#f0883e" font-size="14" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif" letter-spacing="0.16em">CONTEXT-TAX</text>
 <text x="48" y="88" fill="#e6edf3" font-size="28" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">rent before hello</text>
-<text x="48" y="116" fill="#8b949e" font-size="14" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">your-repo</text>
+<text x="48" y="116" fill="#8b949e" font-size="14" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">this machine</text>
 <rect x="48" y="138" width="784" height="48" rx="12" fill="#161b22"/>
-     <text x="68" y="168" fill="#e6edf3" font-size="16" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">session tax  12,247 est. tokens</text>
-     <rect x="752" y="150" width="56" height="24" rx="8" fill="#f85149"/>
-     <text x="780" y="167" text-anchor="middle" fill="#0d1117" font-size="14" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">F</text>
-<text x="48" y="208" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">10,876 always-on  ·  1,371 skill labels  ·  100 sessions ≈ $3.67 at $3/MTok</text>
+     <text x="68" y="168" fill="#e6edf3" font-size="16" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">session tax  5,010 est. tokens</text>
+     <rect x="752" y="150" width="56" height="24" rx="8" fill="#d29922"/>
+     <text x="780" y="167" text-anchor="middle" fill="#0d1117" font-size="14" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">C</text>
+<text x="48" y="208" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">469 always-on  ·  4,541 skill labels  ·  global  ·  chars/4 est.</text>
 <text x="48" y="240" fill="#e6edf3" font-size="13" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">ALWAYS-ON</text>
-<text x="48" y="266" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">CLAUDE.md</text>
+<text x="48" y="266" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">~/.claude/CLAUDE.md</text>
        <rect x="320" y="252" width="500" height="14" rx="7" fill="#21262d"/>
        <rect x="320" y="252" width="500" height="14" rx="7" fill="#f0883e"/>
-       <text x="828" y="264" text-anchor="end" fill="#e6edf3" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">5,387</text>
-<text x="48" y="294" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">AGENTS.md</text>
+       <text x="828" y="264" text-anchor="end" fill="#e6edf3" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">304</text>
+<text x="48" y="294" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">~/.codex/AGENTS.md</text>
        <rect x="320" y="280" width="500" height="14" rx="7" fill="#21262d"/>
-       <rect x="320" y="280" width="492" height="14" rx="7" fill="#f0883e"/>
-       <text x="828" y="292" text-anchor="end" fill="#e6edf3" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">5,304</text>
-<text x="48" y="322" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">.cursorrules</text>
-       <rect x="320" y="308" width="500" height="14" rx="7" fill="#21262d"/>
-       <rect x="320" y="308" width="10" height="14" rx="7" fill="#f0883e"/>
-       <text x="828" y="320" text-anchor="end" fill="#e6edf3" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">108</text>
-<text x="48" y="350" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">.cursor/rules/testing.mdc</text>
-       <rect x="320" y="336" width="500" height="14" rx="7" fill="#21262d"/>
-       <rect x="320" y="336" width="7" height="14" rx="7" fill="#f0883e"/>
-       <text x="828" y="348" text-anchor="end" fill="#e6edf3" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">77</text>
-<text x="48" y="380" fill="#e6edf3" font-size="13" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">SKILLS  15  ·  6,333 body tokens on disk</text>
-<text x="48" y="402" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">giant  ·  no description  ·  6,091 body</text>
-<text x="48" y="422" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">review  ·  35 body</text>
-<text x="48" y="442" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">deploy  ·  24 body</text>
-<text x="48" y="462" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">extra-10  ·  16 body</text>
-<text x="48" y="482" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">extra-11  ·  16 body</text>
-<text x="48" y="518" fill="#e6edf3" font-size="13" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">ROAST</text>
-<text x="48" y="540" fill="#e3b341" font-size="13" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">→  Session tax is 12,247 tokens. The model pays this before it reads your question.</text>
-<text x="48" y="564" fill="#e3b341" font-size="13" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">→  CLAUDE.md is 5,387 tokens by itself. Put procedures in a skill. Keep this file mean.</text>
-<text x="48" y="588" fill="#e3b341" font-size="13" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">→  CLAUDE.md and AGENTS.md are 83% the same file. Pick one. Point the other at it.</text>
-<text x="48" y="612" fill="#e3b341" font-size="13" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">→  15 skills. Each one costs name+description forever, body when it fires. Delete the ones y…</text>
-<text x="48" y="648" fill="#e6edf3" font-size="13" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">OVERLAP</text>
-<text x="48" y="670" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">83%  AGENTS.md  ↔  CLAUDE.md</text>
-<text x="48" y="718" fill="#6e7681" font-size="11" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">chars/4 estimates · skill bodies load only when triggered · github.com/Bender1011001/context-tax</text>
+       <rect x="320" y="280" width="271" height="14" rx="7" fill="#f0883e"/>
+       <text x="828" y="292" text-anchor="end" fill="#e6edf3" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">165</text>
+<text x="48" y="324" fill="#e6edf3" font-size="13" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">SKILLS  57  ·  98,912 body tokens on disk</text>
+<text x="48" y="346" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">automate  ·  8,885 body</text>
+<text x="48" y="366" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">imagegen  ·  4,716 body</text>
+<text x="48" y="386" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">sdk  ·  4,653 body</text>
+<text x="48" y="406" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">skill-creator  ·  3,833 body</text>
+<text x="48" y="426" fill="#8b949e" font-size="12" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">create-skill  ·  3,546 body</text>
+<text x="48" y="462" fill="#e6edf3" font-size="13" font-weight="700" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">PLAN</text>
+<text x="48" y="484" fill="#e3b341" font-size="13" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">1. automate is 8,885 tokens when it fires</text>
+<text x="48" y="508" fill="#e3b341" font-size="13" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">2. 1 MCP server configured</text>
+<text x="48" y="532" fill="#e3b341" font-size="13" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">3. 8 skills have fat descriptions</text>
+<text x="48" y="584" fill="#6e7681" font-size="11" font-family="ui-sans-serif, Segoe UI, Helvetica, Arial, sans-serif">chars/4 estimates · MCP schemas and chat are not in session tax · github.com/Bender1011001/context-tax</text>
 </svg>

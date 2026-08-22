@@ -1,3 +1,6 @@
+import os from "node:os";
+import path from "node:path";
+
 export function commas(n) {
   return Math.round(Number(n) || 0).toLocaleString("en-US");
 }
@@ -18,6 +21,20 @@ export function bar(value, max, width = 22) {
 export function relPath(from, to) {
   const rel = to.startsWith(from) ? to.slice(from.length).replace(/^[\\/]/, "") : to;
   return rel.replace(/\\/g, "/");
+}
+
+/** Home-relative (~/…) for global files; repo-relative otherwise. */
+export function displayPath(abs, root) {
+  const posix = String(abs).replace(/\\/g, "/");
+  const home = os.homedir().replace(/\\/g, "/");
+  if (posix === home || posix.startsWith(home + "/")) {
+    return "~" + posix.slice(home.length);
+  }
+  const base = root ? String(root).replace(/\\/g, "/") : "";
+  if (base && (posix === base || posix.startsWith(base + "/"))) {
+    return relPath(root, abs);
+  }
+  return path.posix.normalize(posix);
 }
 
 export function ansi(enabled) {

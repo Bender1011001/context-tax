@@ -1,21 +1,34 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { estimateTokens, parseFrontmatter, skillCatalogTokens } from "./tokens.js";
+import { estimateTokens, extractAtImports, parseFrontmatter, skillCatalogTokens, stripBom } from "./tokens.js";
+import { displayPath } from "./format.js";
 import {
+  ancestorDirs,
   findGitRoot,
+  globalMcpFiles,
   globalSearchRoots,
   isAlwaysOnBasename,
+  projectMcpFiles,
   projectRootInstructionFiles,
   projectSearchRoots,
   shouldSkipDir,
 } from "./paths.js";
-import { relPath } from "./format.js";
 
 const MAX_FILE_BYTES = 1_000_000;
+const MAX_IMPORTS = 24;
 
-export function scan({ dir, global: scanGlobal = false, includeCaches = false } = {}) {
-  const start = path.resolve(dir || process.cwd());
-  const root = dir ? start : findGitRoot(start);
+export function scan({
+  dir,
+  isolated,
+  project: doProject = true,
+  global: doGlobal = false,
+  includeCaches = false,
+} = {}) {
+  const cwd = path.resolve(dir || process.cwd());
+  const treatIsolated = isolated ?? Boolean(dir);
+  const gitRoot = findGitRoot(cwd);
+  const root = treatIsolated ? cwd : gitRoot;
   const files = [];
   const seen = new Set();
 
@@ -26,42 +39,90 @@ export function scan({ dir, global: scanGlobal = false, includeCaches = false } 
     collect(resolved, origin, files, root, seen);
   };
 
-  if (scanGlobal) {
-    for (const p of globalSearchRoots({ includeCaches })) visit(p, "global");
-  } else {
-    for (const p of projectRootInstructionFiles(root)) visit(p, "project");
-    for (const p of projectSearchRoots(root)) visit(p, "project");
+  if (doProject) {
+    const top = root;
+    for (const ancestor of ancestorDirs(cwd, top)) {
+      for (const p of projectRootInstructionFiles(ancestor)) visit(p, "project");
+      for (const p of projectSearchRoots(ancestor)) visit(p, "project");
+    }
+    for (const p of projectMcpFiles(top)) visit(p, "project");
   }
+
+  if (doGlobal) {
+    for (const p of globalSearchRoots({ includeCaches })) visit(p, "global");
+    for (const p of globalMcpFiles()) visit(p, "global");
+  }
+
+  followAtImports(files, seen, root);
 
   const alwaysOn = files.filter((f) => f.kind === "always-on");
   const gatedRules = files.filter((f) => f.kind === "gated-rule");
   const skills = files.filter((f) => f.kind === "skill");
+  const mcp = files.filter((f) => f.kind === "mcp-config");
 
   const catalogTokens = skills.reduce((sum, s) => sum + s.catalogTokens, 0);
   const bodyTokens = skills.reduce((sum, s) => sum + s.bodyTokens, 0);
   const alwaysOnTokens = alwaysOn.reduce((sum, f) => sum + f.tokens, 0);
   const gatedTokens = gatedRules.reduce((sum, f) => sum + f.tokens, 0);
+  const mcpTokens = mcp.reduce((sum, f) => sum + f.tokens, 0);
+  const mcpServers = [...new Set(mcp.flatMap((f) => f.servers || []))];
   const sessionTax = alwaysOnTokens + catalogTokens;
 
   return {
     root,
-    scope: scanGlobal ? "global" : "project",
+    scope: doProject && doGlobal ? "project+global" : doGlobal ? "global" : "project",
     includeCaches,
     files,
     alwaysOn,
     gatedRules,
     skills,
+    mcp,
     totals: {
       alwaysOnTokens,
       catalogTokens,
       gatedTokens,
       bodyTokens,
+      mcpTokens,
+      mcpServerCount: mcpServers.length,
       sessionTax,
-      onDisk: alwaysOnTokens + catalogTokens + gatedTokens + bodyTokens,
+      onDisk: alwaysOnTokens + catalogTokens + gatedTokens + bodyTokens + mcpTokens,
       skillCount: skills.length,
       alwaysOnCount: alwaysOn.length,
+      importCount: alwaysOn.filter((f) => f.importedFrom).length,
     },
   };
+}
+
+function followAtImports(files, seen, root) {
+  const queue = files.filter((f) => f.kind === "always-on" && f.text);
+  let n = 0;
+  while (queue.length && n < MAX_IMPORTS) {
+    const parent = queue.shift();
+    const base = path.dirname(parent.path);
+    for (const rel of extractAtImports(parent.text)) {
+      const abs = path.resolve(base, rel);
+      const fileKey = `file:${abs}`;
+      if (seen.has(fileKey)) continue;
+      if (!safeImportTarget(abs, root)) continue;
+      n += 1;
+      const record = readInstruction(abs, parent.origin || "project", root, "always-on");
+      if (!record) continue;
+      record.importedFrom = parent.rel;
+      files.push(record);
+      seen.add(fileKey);
+      queue.push(record);
+    }
+  }
+}
+
+function safeImportTarget(abs, root) {
+  const posix = abs.replace(/\\/g, "/");
+  if (posix.includes("/node_modules/") || posix.includes("/.git/")) return false;
+  const home = os.homedir().replace(/\\/g, "/");
+  const rootPosix = String(root).replace(/\\/g, "/");
+  if (posix.startsWith(rootPosix + "/") || posix === rootPosix) return true;
+  if (posix.startsWith(home + "/") || posix === home) return true;
+  return false;
 }
 
 function collect(abs, origin, files, root, seen) {
@@ -112,6 +173,9 @@ function addFile(abs, origin, files, root, seen) {
 function classifyFile(abs, origin, root) {
   const name = path.basename(abs);
   const lower = name.toLowerCase();
+  if (lower === "mcp.json" || lower === ".mcp.json" || lower === ".claude.json") {
+    return readMcp(abs, origin, root);
+  }
   if (lower === "skill.md") return readSkill(abs, origin, root);
   if (isAlwaysOnBasename(name) || name === "copilot-instructions.md") {
     return readInstruction(abs, origin, root, "always-on");
@@ -142,7 +206,7 @@ function readSkill(abs, origin, root) {
     kind: "skill",
     origin,
     path: abs,
-    rel: relPath(root, abs),
+    rel: displayPath(abs, root),
     name: String(attrs.name || path.basename(path.dirname(abs))),
     description: String(attrs.description || ""),
     catalogTokens: skillCatalogTokens(attrs),
@@ -165,7 +229,7 @@ function readCursorRule(abs, origin, root) {
     kind,
     origin,
     path: abs,
-    rel: relPath(root, abs),
+    rel: displayPath(abs, root),
     name: path.basename(abs),
     tokens: estimateTokens(text),
     bytes: Buffer.byteLength(text),
@@ -184,11 +248,41 @@ function readInstruction(abs, origin, root, kind) {
     kind,
     origin,
     path: abs,
-    rel: relPath(root, abs),
+    rel: displayPath(abs, root),
     name: path.basename(abs),
     tokens: estimateTokens(text),
     bytes: Buffer.byteLength(text),
     text,
+  };
+}
+
+function readMcp(abs, origin, root) {
+  const text = readText(abs);
+  if (text == null) return null;
+  let servers = [];
+  let slice = text;
+  try {
+    const json = JSON.parse(text);
+    const table = json.mcpServers || json.servers || {};
+    if (table && typeof table === "object" && !Array.isArray(table)) {
+      servers = Object.keys(table);
+      if (servers.length) slice = JSON.stringify(table);
+    }
+  } catch {
+    servers = [];
+  }
+  if (!servers.length) return null;
+  return {
+    kind: "mcp-config",
+    origin,
+    path: abs,
+    rel: displayPath(abs, root),
+    name: path.basename(abs),
+    tokens: estimateTokens(slice),
+    bytes: Buffer.byteLength(slice),
+    servers,
+    serverCount: servers.length,
+    text: slice,
   };
 }
 
@@ -207,5 +301,5 @@ function readText(abs) {
     return null;
   }
   if (buf.includes(0)) return null;
-  return buf.toString("utf8");
+  return stripBom(buf.toString("utf8"));
 }

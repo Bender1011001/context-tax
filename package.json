@@ -1,6 +1,6 @@
 {
   "name": "context-tax",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Your agent pays rent before it writes a line of code. Measure the always-on token tax of AGENTS.md, CLAUDE.md, Cursor rules, and skills.",
   "type": "module",
   "bin": {

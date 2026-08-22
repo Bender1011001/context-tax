@@ -14,25 +14,31 @@ test("parseArgs", () => {
   assert.equal(args.dir, "./src");
   assert.equal(args.json, true);
   assert.equal(args.budget, 4000);
-  assert.equal(args.global, true);
+  assert.equal(args.globalOnly, true);
+  assert.equal(parseArgs(["--local"]).local, true);
 });
 
 test("CLI prints session tax for the demo fixture", () => {
-  const result = spawnSync(process.execPath, [bin, demo, "--plain", "--no-color"], {
+  const result = spawnSync(process.execPath, [bin, demo, "--local", "--plain", "--no-color"], {
     encoding: "utf8",
   });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /session tax/);
   assert.match(result.stdout, /ALWAYS-ON/);
   assert.match(result.stdout, /CLAUDE.md/);
+  assert.match(result.stdout, /PLAN/);
 });
 
 test("CLI --budget fails when tax is high", () => {
-  const result = spawnSync(process.execPath, [bin, demo, "--plain", "--budget", "1", "--json"], {
-    encoding: "utf8",
-  });
+  const result = spawnSync(
+    process.execPath,
+    [bin, demo, "--local", "--plain", "--budget", "1", "--json"],
+    { encoding: "utf8" },
+  );
   assert.equal(result.status, 2);
   const json = JSON.parse(result.stdout);
   assert.ok(json.totals.sessionTax > 1);
   assert.equal(json.grade.letter.length, 1);
+  assert.ok(Array.isArray(json.plan));
+  assert.ok(json.totals.mcpServerCount >= 2);
 });
